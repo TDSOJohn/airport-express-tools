@@ -11,6 +11,10 @@ decomp/
 func_names.txt
 rpc_map.txt
 device_dump/
+# Apple's AirPort Utility installers (e.g. 5.6.1 for Windows, AirPortSetup.exe)
+airport-utility-win/
+*.exe
+*.msi
 
 # --- your base station's own configuration and secrets ---
 backups/
