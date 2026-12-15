@@ -81,7 +81,7 @@ Apple's catalog: `http://apsu.apple.com/version.xml`. Unpack with
 | 107 | 7.8.1 | public (airpyrt-tools) | |
 | 108 | 7.8.1 | public (airpyrt-tools) | 7.6.9: bank A and ACPd, byte-identical |
 | 115 | 7.8.1 | public (airpyrt-tools) | 7.8.1: ACPd, byte-identical |
-| 120 | 7.9.1 | public (airpyrt-tools) | |
+| 120 | 7.9.1 | public (airpyrt-tools) | 7.9.1: unpacked (little-endian UFS1); no unit to compare |
 | 104, 105, 109, 113, 114, 116, 117 | 7.8.1 | not public | |
 | 119 | 7.9.1 | not public | |
 

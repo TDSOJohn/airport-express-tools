@@ -36,7 +36,7 @@ python3 -m airportctl led amber                 # front LED, live
 | Time Capsule (Simultaneous Dual-Band, Gen3) | A1409 | 116 | K30B |  |  | untested |
 | AirPort Extreme (Simultaneous Dual-Band, Gen3) | A1408 | 117 | K10B |  |  | untested |
 | AirPort Time Capsule (802.11ac) | A1470 | 119 | J28 |  |  | untested |
-| AirPort Extreme (802.11ac) | A1521 | 120 | J28E |  |  | untested |
+| AirPort Extreme (802.11ac) | A1521 | 120 | J28E | arm | Broadcom | untested |
 <!-- models:end -->
 
 Names, IDs and codenames come from the model table in ACPd; CPU and Wi-Fi are filled in once
