@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only NetBSD FFS / UFS1 (big-endian) reader -- list or extract the A1392 root.
+"""Read-only NetBSD FFS / UFS1 reader (either byte order) -- list or extract a bank's root.
 
 The bank image produced by decrypt_basebinary.py is a NetBSD kernel with an embedded md0
 FFS RAM disk (the same filesystem that is mounted read-write-nothing as `/` on the running
@@ -11,9 +11,10 @@ Usage:
     ufs1.py IMG cat  /path       # write one file's bytes to stdout
     ufs1.py IMG extract OUTDIR   # extract the whole tree to OUTDIR
 
-The filesystem offset within IMG is auto-detected (first UFS1 superblock with sane
-geometry); pass it explicitly as a trailing hex arg to override. Verified on an A1392:
-the extracted /sbin/ACPd matches the binary dumped from the live device byte-for-byte.
+The filesystem offset and byte order within IMG are auto-detected (first UFS1 superblock
+with sane geometry: big-endian on 7.8.1 images, little-endian on 7.9.1); pass the offset
+explicitly as a trailing hex arg to override. Verified on an A1392: the extracted /sbin/ACPd
+matches the binary dumped from the live device byte-for-byte.
 """
 import struct, sys, os
 
@@ -21,29 +22,43 @@ UFS1_MAGIC = 0x11954
 IFMT = 0o170000; IFDIR = 0o040000; IFLNK = 0o120000; IFREG = 0o100000
 
 
+def _sb_ok(data, sb, e):
+    """True if a UFS1 superblock with sane geometry sits at sb in byte order e ('<' or '>')."""
+    if sb < 0 or sb + 0x560 > len(data) or struct.unpack_from(e + "I", data, sb + 0x55c)[0] != UFS1_MAGIC:
+        return False
+    bsize, fsize = struct.unpack_from(e + "ii", data, sb + 0x30)
+    return bsize in (4096, 8192, 16384, 32768) and fsize in (512, 1024, 2048, 4096)
+
+
 def find_fs_base(data):
-    """Scan for a UFS1 superblock (magic at sb+0x55c, sb at fs_base+0x2000) with sane geometry."""
-    needle = b"\x00\x01\x19\x54"
-    i = data.find(needle)
-    while i >= 0:
-        sb = i - 0x55c
-        if sb >= 0x2000:
-            bsize = struct.unpack_from(">i", data, sb + 0x30)[0]
-            fsize = struct.unpack_from(">i", data, sb + 0x34)[0]
-            if bsize in (4096, 8192, 16384, 32768) and fsize in (512, 1024, 2048, 4096):
-                return sb - 0x2000
-        i = data.find(needle, i + 1)
-    raise SystemExit("no UFS1 filesystem found in image")
+    """Scan for a UFS1 superblock (magic at sb+0x55c, sb at fs_base+0x2000) with sane geometry.
+    Returns (fs_base, byte order): big-endian on the 7.8.1 images, little-endian on 7.9.1."""
+    hits = []
+    for e in (">", "<"):
+        needle = struct.pack(e + "I", UFS1_MAGIC)
+        i = data.find(needle)
+        while i >= 0:
+            sb = i - 0x55c
+            if sb >= 0x2000 and _sb_ok(data, sb, e):
+                hits.append((sb - 0x2000, e)); break
+            i = data.find(needle, i + 1)
+    if not hits:
+        raise SystemExit("no UFS1 filesystem found in image")
+    return min(hits)
 
 
 class UFS1:
     def __init__(self, data, fs_base=None):
         self.d = data
-        self.base = find_fs_base(data) if fs_base is None else fs_base
+        if fs_base is None:
+            self.base, self.e = find_fs_base(data)
+        else:
+            self.base = fs_base
+            self.e = next((e for e in (">", "<") if _sb_ok(data, fs_base + 0x2000, e)), None)
+            if self.e is None:
+                raise SystemExit("bad UFS1 magic at computed superblock")
         sb = self.base + 0x2000
-        g = lambda o: struct.unpack_from(">i", data, sb + o)[0]
-        if struct.unpack_from(">I", data, sb + 0x55c)[0] != UFS1_MAGIC:
-            raise SystemExit("bad UFS1 magic at computed superblock")
+        g = lambda o: struct.unpack_from(self.e + "i", data, sb + o)[0]
         self.bsize = g(0x30); self.fsize = g(0x34); self.frag = g(0x38)
         self.iblkno = g(0x10); self.inopb = g(0x78); self.nindir = g(0x74)
         self.ipg = g(0xb8); self.fpg = g(0xbc)
@@ -60,7 +75,7 @@ class UFS1:
         return self.d[o:o + (n or self.bsize)]
 
     def _ind(self, frag):
-        return list(struct.unpack(">%di" % self.nindir, self._block(frag)))
+        return list(struct.unpack(self.e + "%di" % self.nindir, self._block(frag)))
 
     def inode(self, ino):
         cg = ino // self.ipg; inc = ino % self.ipg
@@ -68,10 +83,10 @@ class UFS1:
         fsba = cgimin + (inc // self.inopb) * self.frag
         off = self._byte(fsba) + (ino % self.inopb) * self.DINODE
         di = self.d[off:off + self.DINODE]
-        mode, nlink = struct.unpack_from(">Hh", di, 0)
-        size, = struct.unpack_from(">Q", di, 0x08)
-        db = struct.unpack_from(">12i", di, 0x28)
-        ib = struct.unpack_from(">3i", di, 0x58)
+        mode, nlink = struct.unpack_from(self.e + "Hh", di, 0)
+        size, = struct.unpack_from(self.e + "Q", di, 0x08)
+        db = struct.unpack_from(self.e + "12i", di, 0x28)
+        ib = struct.unpack_from(self.e + "3i", di, 0x58)
         return dict(mode=mode, nlink=nlink, size=size, db=db, ib=ib, raw=di)
 
     def _blockaddr(self, node, bi):
@@ -105,7 +120,7 @@ class UFS1:
     def read_dir(self, ino):
         raw = self.read_file(ino); ents = []; o = 0
         while o < len(raw):
-            d_ino, d_reclen = struct.unpack_from(">IH", raw, o)
+            d_ino, d_reclen = struct.unpack_from(self.e + "IH", raw, o)
             d_type, d_namlen = raw[o + 6], raw[o + 7]
             if d_reclen == 0:
                 break
@@ -137,7 +152,7 @@ def main():
             extra = " -> " + fs.readlink(ino) if (mode & IFMT) == IFLNK else ""
             print(f"{t}{oct(mode & 0o7777)[2:]:>4} {size:>9} {p}{extra}")
             n += 1
-        print(f"# {n} entries; fs at 0x{fs.base:x}", file=sys.stderr)
+        print(f"# {n} entries; fs at 0x{fs.base:x}, {'big' if fs.e == '>' else 'little'}-endian", file=sys.stderr)
     elif cmd == "cat":
         target = sys.argv[3]
         for p, ino, mode, size in fs.walk():

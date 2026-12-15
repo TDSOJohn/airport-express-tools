@@ -58,7 +58,7 @@ ends up on flash per model: [boot.md § Boot chain](boot.md#boot-chain).
 | Command | Does |
 |---|---|
 | `tools/decrypt_basebinary.py IN.basebinary OUT.img` | peel both containers, check each Adler-32, decrypt, inflate → bank image (kernel + md0) |
-| `tools/ufs1.py IMG tree` | list the root filesystem (big-endian NetBSD FFS/UFS1, offset auto-detected; no root or mount needed) |
+| `tools/ufs1.py IMG tree` | list the root filesystem (NetBSD FFS/UFS1, offset and byte order auto-detected; no root or mount needed) |
 | `tools/ufs1.py IMG extract DIR` | extract the whole tree |
 | `tools/ufs1.py IMG cat PATH` | one file to stdout, e.g. `/sbin/ACPd` |
 | `tools/repack_basebinary.py roundtrip IN` | repack unmodified; must print `IDENTICAL` |
