@@ -111,7 +111,7 @@ Allow about a minute after a hard or factory reset.
 
 ## Install / run
 
-Python 3.8 or newer, no other dependencies; Linux, macOS or Windows.
+Python 3.9 or newer, no other dependencies; Linux, macOS or Windows.
 
 ```sh
 pipx install git+https://github.com/TDSOJohn/airport-express-tools.git
