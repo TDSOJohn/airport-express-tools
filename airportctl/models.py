@@ -49,7 +49,11 @@ MODELS = {m.syap: m for m in [
     _m(116, 'K30B', 'Time Capsule (Simultaneous Dual-Band, Gen3)', 'A1409'),
     _m(117, 'K10B', 'AirPort Extreme (Simultaneous Dual-Band, Gen3)', 'A1408'),
     # Apple's 7.9.1 table names these two by codename only; NetBSD 6.0, little-endian ARM
-    _m(119, 'J28', 'AirPort Time Capsule (802.11ac)', 'A1470'),
+    # reported by a user, issue #1 (2026-12-12), 7.9.1: NetBSD 6.0 evbarm, Broadcom Wi-Fi, root SSH;
+    # arch "arm" (not seen as hw.machine_arch) from that plus the 7.9.1 image of 120; firmware encrypted
+    _m(119, 'J28', 'AirPort Time Capsule (802.11ac)', 'A1470', arch='arm', wifi='broadcom',
+       status='root SSH and 2.4 GHz station mode reported by a user '
+              '([#1](https://github.com/TDSOJohn/airport-express-tools/issues/1)); airportctl not run'),
     # 7.9.1 image, 2026-12-16: kernel machine_arch "arm" (EABI, little-endian); Wi-Fi from the
     # kernel's "Broadcom BCM%04x 802.11 Wireless Controller 6.30.229.2908" (card not seen live)
     _m(120, 'J28E', 'AirPort Extreme (802.11ac)', 'A1521', arch='arm', wifi='broadcom'),

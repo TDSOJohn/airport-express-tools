@@ -35,7 +35,7 @@ python3 -m airportctl led amber                 # front LED, live
 | AirPort Express (Simultaneous Dual-Band) | A1392 | 115 | K31 | mipseb | Atheros | **Tested** on 7.8.1: everything in this README |
 | Time Capsule (Simultaneous Dual-Band, Gen3) | A1409 | 116 | K30B |  |  | untested |
 | AirPort Extreme (Simultaneous Dual-Band, Gen3) | A1408 | 117 | K10B |  |  | untested |
-| AirPort Time Capsule (802.11ac) | A1470 | 119 | J28 |  |  | untested |
+| AirPort Time Capsule (802.11ac) | A1470 | 119 | J28 | arm | Broadcom | root SSH and 2.4 GHz station mode reported by a user ([#1](https://github.com/TDSOJohn/airport-express-tools/issues/1)); airportctl not run |
 | AirPort Extreme (802.11ac) | A1521 | 120 | J28E | arm | Broadcom | untested |
 <!-- models:end -->
 
