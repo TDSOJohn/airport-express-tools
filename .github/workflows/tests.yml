@@ -22,7 +22,8 @@ jobs:
         include:
           # The oldest Python pyproject.toml allows (requires-python >= 3.9; also
           # macOS's bundled python3). 3.8 can't build: license = "MIT" needs setuptools>=77.
-          - os: ubuntu-latest
+          # Pinned to 24.04: setup-python has no 3.9 build for 26.04 (ubuntu-latest).
+          - os: ubuntu-24.04
             python: "3.9"
     steps:
       - uses: actions/checkout@v5
