@@ -6,7 +6,7 @@ noted.
 
 | | |
 |---|---|
-| Firmware age | 7.8.1 (2018) on NetBSD 4.0 with OpenSSL 0.9.8e and libcurl 7.17.1 (2007) |
+| Firmware age | 7.8.1 (2018) on NetBSD 4.0 with OpenSSL 0.9.8e and libcurl 7.17.1 (2007) — the 802.11n line; the 802.11ac line (7.9.1) is newer ([Crypto inventory](#crypto-inventory)) |
 | Credential | one: the admin password (default `public`), also root's when SSH is on |
 | Secrets over ACP | WPA PMK and all stored passwords returned in cleartext to an authenticated client |
 | Secure boot | none on the local flash/boot path; Apple's update catalog is signed |
@@ -62,6 +62,22 @@ upstream network, L):
 | HAP / AirPlay 2 pairing | ChaCha20-Poly1305, Curve25519, RSA-SHA256 | added in 7.8.1; pairing channel only, not used for system TLS or SSH |
 | Wi-Fi | WPA2-PSK; no 802.11w (PMF) in NetBSD 4.0 / hostapd | deauth / disassoc frames unauthenticated |
 
+### 802.11ac line (7.9.1, J28 / J28E)
+
+From the extracted 7.9.1 rootfs (model 120), not an A1392. The ac line is **not** the 2007
+stack of the rows above — it moved forward, though not to current versions:
+
+| Component | n line (7.6 / 7.8) | ac line (7.9.1) |
+|---|---|---|
+| Kernel / OS | NetBSD 4.0 (2007), big-endian | NetBSD 6.0, little-endian ARM |
+| OpenSSL | 0.9.8e (2007) | **1.0.1c (2012)** — the Heartbleed branch (CVE-2014-0160 affects 1.0.1–1.0.1f) |
+| OpenSSH | 4.4 (2006), SSHv1 | 5.9 (2011) |
+| libcurl | 7.17.1 (2007) | 7.17.1 (2007) — unchanged |
+| mDNSResponder | 397.32 | 397.32 |
+
+Whether any listening service actually terminates TLS with 1.0.1c is unconfirmed (curl is still
+7.17.1, and ACP's transport is the public-keystream obfuscation layer, not TLS).
+
 ## Trust boundaries
 
 | Boundary | Protection | Gap |
@@ -71,7 +87,7 @@ upstream network, L):
 | ACP (5009) | admin password per connection (wrong → `0xfffffff0`) | legacy login uses a public static keystream (obfuscation); 7.8.1 still accepts it and airportctl uses it. SRP login + AES-CTR session encryption exist ([Embedded Ideation 2016](https://www.embeddedideation.com/2016/04/24/airport-hacking-update/), node-acp) but are optional. Reads return `syPW` / `syPR` / `syGP` and the PMK in cleartext. Reboot, flash write, factory reset behind the same password |
 | SSH | off by default (`dbug` `0x200`) | when on: `PermitRootLogin yes`, root password = admin password, SSHv1 and 2006-era KEX/ciphers |
 | Wi-Fi | WPA2-PSK | no PMF; PMK readable over ACP with the admin password |
-| Soft reset | physical button (1 s) | for 5 minutes the literal `public` is accepted in place of `syPW` (auth check `FUN_006768c0`); set only by the button, never by ACP |
+| Soft reset | physical button (1 s) | for about 2 minutes the literal `public` is accepted in place of `syPW` (button handler `FUN_00677578` sets the flag; auth check `FUN_006768c0`; auto-revert callout delay `FUN_00649e24()` = `0x1d4c0` = 120000, read as ms; also ends early on a config apply); set only by the button, never by ACP |
 | Physical | none | UART root shell without authentication, `CFE>` console, EJTAG ([hardware.md](hardware.md#debug-header)) |
 
 ## Threat model

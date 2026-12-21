@@ -91,7 +91,7 @@ Resets ([Apple](https://support.apple.com/102330)), recessed button next to the 
 
 | Reset | How | Effect |
 |---|---|---|
-| Soft | powered on, hold **1 s** (light flashes amber) | for 5 minutes, configuration without the admin password: the literal `public` is accepted in place of `syPW` (`python3 -m airportctl -p public admin-password …`); reverts if nothing is changed. Only on a network you control |
+| Soft | powered on, hold **1 s** (light flashes amber) | for about 2 minutes, configuration without the admin password: the literal `public` is accepted in place of `syPW` (`python3 -m airportctl -p public admin-password …`); reverts if nothing is changed. Only on a network you control |
 | Hard | powered on, hold **~5 s** until the light flashes amber rapidly | restarts unconfigured, keeps the last saved configuration |
 | Factory | unplug, hold, plug in, keep holding **~6 s** until it flashes amber rapidly | erases all configuration: open `Apple Network xxxxxx`, admin password `public` |
 

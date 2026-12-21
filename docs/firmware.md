@@ -74,7 +74,7 @@ bank A on 106; [models.md](models.md#firmware-images)).
 | Kernel | NetBSD 4.0 |
 | Root | ~12 MB UFS1 (md0): `bin dev etc lib libexec sbin usr var`, 55 directories |
 | Userland | one statically linked crunchgen binary (10.29 MB), hardlinked ~133 ways: `/sbin/ACPd`, `/bin/ls`, `/sbin/hostapd`, `/sbin/wpa_supplicant`, `/sbin/mDNSResponder`, `/sbin/airtunesd`, … |
-| Crypto | OpenSSL 0.9.8e, libcurl 7.17.1, OpenSSH 4.4 with SSHv1 ([security.md](security.md#crypto-inventory)) |
+| Crypto | OpenSSL 0.9.8e, libcurl 7.17.1, OpenSSH 4.4 with SSHv1; the ac line (7.9.1) ships NetBSD 6.0, OpenSSL 1.0.1c and OpenSSH 5.9 ([security.md](security.md#crypto-inventory)) |
 
 ## 7.6.2 → 7.8.1 (`syAP` 115)
 
