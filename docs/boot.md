@@ -20,7 +20,7 @@ NetBSD exposes the flash as five disks plus the RAM-disk root:
 
 | | |
 |---|---|
-| Erase block | A1392: 64 KB. A1254, A1301: 128 KB |
+| Erase block | A1392, A1408: 64 KB. A1254, A1301: 128 KB |
 | Raw nodes | `/dev/rflashN.raw` for each disk. The driver gives every disk a placeholder full-device disklabel (`a`–`p` all at offset 0), so `disklabel` warns "partitions overlap"; harmless |
 | `/mnt/Flash` contents | `ACPData.bin` (ACPd settings), sshd host keys; also `server.p12`, `ca.*`, DHCP leases when those features are used. Behaviour under writes and power cuts: [crossdev § Storage](../crossdev/README.md#storage-usb-and-persistence) |
 | `/mnt/Memory` | `mfs` RAM scratch, wiped at reboot |
@@ -36,15 +36,15 @@ bootloader (flash4) → check bank A (flash0), else bank B (flash1)
   → mount md0 as /, flash2a as /mnt/Flash → /etc/rc → ACPd, airtunesd, hostapd, mDNSResponder …
 ```
 
-| | A1392 | A1254, A1301 |
-|---|---|---|
-| Bootloader | Apple CFE (Broadcom CFE), board `k31`; banner `Apple CFE (bcm: 1.4.2 ath: 2012-1-15 apple: a4) Apr 23 2012 17:40:05`; build path `AirPortFW-76200.16` (7.6.2); not rewritten by OS updates. Runs from flash at `0x9fc00000` (reset vector), PIC | apple microboot 3.0.0b1 |
-| Autoboot (F) | if the environment has `BOOTCMD`, run it (the stock nvram has none, and CFE never sets it). Else: Adler-check `0xbf200000`, OK → `airboot primary`; else Adler-check `0xbf900000` (result only printed) → `airboot secondary`. Code at `0x9fc03478` | |
-| `airboot` (F) | `primary` → `go -noclose 0xbf200000`, `secondary` → `go -noclose 0xbf900000`: a jump into uncached memory-mapped flash, no copy to RAM (code at `0x9fc02ea8`). Bank A = flash offset `0x200000`, bank B = `0x900000` | |
-| Bank as stored (L) | the decrypted inner payload: gzboot loader (plaintext MIPS, 22,432 bytes in 7.8.1) + gzip(kernel + md0) + zero padding; no `APPLE-FIRMWARE` header. ACPd decrypts at update; the AES key is not in CFE | gzboot (ARM stub + gzip), decrypted |
-| Boot check | Adler-32 bank trailer ([below](#bank-trailer-a1392)) | none found |
-| Fallback | to B only when A fails its checksum; B is then booted even if its own checksum fails; an A that passes but doesn't boot does not fall back | |
-| Console | `CFE>` on the UART, ~1 s `BOOTDELAY` ([below](#cfe-console)) | |
+| | A1392 | A1254, A1301 | A1408 |
+|---|---|---|---|
+| Bootloader | Apple CFE (Broadcom CFE), board `k31`; banner `Apple CFE (bcm: 1.4.2 ath: 2012-1-15 apple: a4) Apr 23 2012 17:40:05`; build path `AirPortFW-76200.16` (7.6.2); not rewritten by OS updates. Runs from flash at `0x9fc00000` (reset vector), PIC | apple microboot 3.0.0b1 | Apple EFI 1.0.0 (r2401), an EDK2 build with its drivers and shell LZMA-packed; build path `AirPortFW-76000.14` (7.6) (F) |
+| Autoboot (F) | if the environment has `BOOTCMD`, run it (the stock nvram has none, and CFE never sets it). Else: Adler-check `0xbf200000`, OK → `airboot primary`; else Adler-check `0xbf900000` (result only printed) → `airboot secondary`. Code at `0x9fc03478` | | not traced |
+| `airboot` (F) | `primary` → `go -noclose 0xbf200000`, `secondary` → `go -noclose 0xbf900000`: a jump into uncached memory-mapped flash, no copy to RAM (code at `0x9fc02ea8`). Bank A = flash offset `0x200000`, bank B = `0x900000` | | `primary`, `secondary`, `ram` (F, strings) |
+| Bank as stored (L) | the decrypted inner payload: gzboot loader (plaintext MIPS, 22,432 bytes in 7.8.1) + gzip(kernel + md0) + zero padding; no `APPLE-FIRMWARE` header. ACPd decrypts at update; the AES key is not in CFE | gzboot (ARM stub + gzip), decrypted | gzboot (ARM stub, 23,980 bytes in 7.8.1, + gzip): the decrypted payload |
+| Boot check | Adler-32 bank trailer ([below](#bank-trailer)) | same trailer, valid on both banks (L); no check found in microboot | same trailer, valid on both banks (L); checked (F, strings) |
+| Fallback | to B only when A fails its checksum; B is then booted even if its own checksum fails; an A that passes but doesn't boot does not fall back | | not traced; the image has `Primary and Secondary NetBSD are bad` (F) |
+| Console | `CFE>` on the UART, ~1 s `BOOTDELAY` ([below](#cfe-console)) | | EDK2 `Ebl` shell (`airboot`, `flash`, `setvar`, `twsi`, `phyacc`) (F); not tried |
 
 ### gzboot loader (A1392, F)
 
@@ -61,7 +61,7 @@ bootloader (flash4) → check bank A (flash0), else bank B (flash1)
 The inflated image is a raw kernel binary (not ELF), 16,240,576 bytes for 7.8.1, with md0
 embedded.
 
-### Bank trailer (A1392)
+### Bank trailer
 
 | Bank offset | Content |
 |---|---|
@@ -73,19 +73,22 @@ embedded.
 
 | Image | `len` | Adler-32 | gzboot loader | gzip inflates to |
 |---|---:|---|---:|---:|
-| 7.8.1 | `0x5d0d34` | `ab7a9b4c` | 22,432 bytes | 16,240,576 bytes |
-| 7.6.2 | `0x55ddbc` | `7c793aa9` | 22,144 bytes | 16,229,088 bytes |
+| A1392 7.8.1 | `0x5d0d34` | `ab7a9b4c` | 22,432 bytes | 16,240,576 bytes |
+| A1392 7.6.2 | `0x55ddbc` | `7c793aa9` | 22,144 bytes | 16,229,088 bytes |
+| A1408 7.8.1 | `0x64cc5c` | `d8f70547` | 23,980 bytes | 15,207,904 bytes |
+| A1408 7.6 (76000.14) | `0x64375c` | `687cd661` | 23,944 bytes | 15,207,536 bytes |
 
 ## Verification
 
 | Layer | Checks | Signature |
 |---|---|---|
 | CFE (A1392) | Adler-32 bank trailer; CRC on boot blocks | none: no `rsa`/`sha`/`sign`/`pubkey`/`certificate`/`secure boot` strings, no key modulus in the 512 KB image (F) |
-| microboot (A1254, A1301) | none found | none found (A1301: no rsa/sha strings, partition 97 % erased) |
+| Apple EFI (A1408) | Adler-32 bank trailer | none found: no rsa/sha strings, SHA constants or PKCS#1 prefixes in the unpacked 512 KB partition (F) |
+| microboot (A1254, A1301) | none found (the banks do carry the trailer) | none found (A1301: no rsa/sha strings, partition 97 % erased) |
 | ACPd update writer | `APPLE-FIRMWARE` magic, model ID, container Adler-32, bank size 3–7 MB, version ≥ `minS` | none; the only signature code in ACPd is HomeKit pairing (F) |
 | Apple's update catalog | RSA signature over `version.xml`, chained to a bundled Apple Root CA | the `.basebinary` downloads themselves are plain HTTP ([security.md](security.md#trust-boundaries)) |
 
-`minS` (anti-rollback floor) comes from the nvram key `apple-minver`: `76200.16` on the A1392;
+`minS` (anti-rollback floor) comes from the nvram key `apple-minver`: `76200.16` on the A1392, `76000.14` on the A1408;
 the A1254 and A1301 have none (models.md). A correctly formed image with a valid checksum and
 a version ≥ `minS` is accepted and booted; no key is needed (the encryption flag is optional,
 [firmware.md](firmware.md#encryption)).
@@ -147,10 +150,10 @@ Dump speed: `d` over the serial line prints ~4.75 characters per byte, so at 115
 
 | Key | Meaning | Present on (L) |
 |---|---|---|
-| `apple-minver` | minimum firmware version → `minS` | A1392 |
-| `apple-sn` | serial number | A1392, A1254, A1301 |
-| `ethaddr` | Ethernet MAC | A1392, A1254, A1301 |
-| `apple-sku` | regulatory region (`ETSI` on the reference unit; = `ssSK`) | A1392, A1254 |
+| `apple-minver` | minimum firmware version → `minS` | A1392, A1408 |
+| `apple-sn` | serial number | A1392, A1254, A1301, A1408 |
+| `ethaddr` | Ethernet MAC | A1392, A1254, A1301, A1408 |
+| `apple-sku` | regulatory region (`ETSI` on the reference unit; = `ssSK`) | A1392, A1254, A1408 |
 | `radio-cal-ath0`, `radio-cal-ath1` | per-radio calibration (embeds the radio MACs) | A1392 |
 
 ## `syBL`

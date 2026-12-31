@@ -12,7 +12,7 @@ Usage:
     ufs1.py IMG extract OUTDIR   # extract the whole tree to OUTDIR
 
 The filesystem offset and byte order within IMG are auto-detected (first UFS1 superblock
-with sane geometry: big-endian on 7.8.1 images, little-endian on 7.9.1); pass the offset
+with sane geometry: big-endian on 106, 108 and 115, little-endian on 117 and 120); pass the offset
 explicitly as a trailing hex arg to override. Verified on an A1392: the extracted /sbin/ACPd
 matches the binary dumped from the live device byte-for-byte.
 """
@@ -32,7 +32,7 @@ def _sb_ok(data, sb, e):
 
 def find_fs_base(data):
     """Scan for a UFS1 superblock (magic at sb+0x55c, sb at fs_base+0x2000) with sane geometry.
-    Returns (fs_base, byte order): big-endian on the 7.8.1 images, little-endian on 7.9.1."""
+    Returns (fs_base, byte order): big-endian on 106, 108, 115; little-endian on 117, 120."""
     hits = []
     for e in (">", "<"):
         needle = struct.pack(e + "I", UFS1_MAGIC)

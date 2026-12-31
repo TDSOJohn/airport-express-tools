@@ -8,9 +8,10 @@ ramdisk). Feed that image to ufs1.py to list/extract the root filesystem.
 
 The per-model AES keys and the key-obfuscation/IV scheme are PUBLIC — they were published
 in airpyrt-tools (https://github.com/x56/airpyrt-tools, acp/basebinary.py), the 106 key in
-TimeCapsuleSMB; this is an independent, verified Python-3 reimplementation. For a model
-without a key here, locate_basebinary_key.py finds it in that model's ACPd. Verified correct on an A1392 (model 115):
-the extracted /sbin/ACPd is byte-identical to the binary dumped from the live device.
+TimeCapsuleSMB; this is an independent, verified Python-3 reimplementation. The 117 key was
+read from an A1408. For a model without a key here, locate_basebinary_key.py finds it in that
+model's ACPd. Verified on an A1392 (115), an A1301 (108) and an A1408 (117): the extracted
+/sbin/ACPd is byte-identical to the binary dumped from the live device.
 
 Usage:
     decrypt_basebinary.py IN.basebinary [OUT.img]     # OUT defaults to IN with .img
@@ -35,12 +36,14 @@ except ImportError:
 
 # Raw keys, as stored in each model's ACPd. 107, 108, 115, 120: published in airpyrt-tools
 # (acp/basebinary.py). 106: published in TimeCapsuleSMB (github.com/jamesyc/TimeCapsuleSMB).
-# 106, 108, 115 and 120 also checked against the ACPd itself (locate_basebinary_key.py).
+# 117: read from an A1408's ACPd with locate_basebinary_key.py, which also finds 106, 108, 115
+# and 120 in theirs.
 _BASEBINARY_KEYS = {
     106: "513c1ca5bf035127335f7c2596aa20aa",   # Time Capsule gen 1 (A1254)
     107: "5249c351028bf1fd2bd1849e28b23f24",   # AirPort Express 802.11n (A1264)
     108: "bb7deb0970d8ee2e00fa46cb1c3c098e",   # AirPort Extreme (A1301)
     115: "1075e806f4770cd4763bd285a64e9174",   # A1392 (this repo's device)
+    117: "74119d5182c7a317db0026e49efde79a",   # AirPort Extreme (A1408)
     120: "688cdd3b1b6bdda207b6cec2735292d2",   # AirPort Extreme 802.11ac (A1521)
 }
 MAGIC = b"APPLE-FIRMWARE\x00"

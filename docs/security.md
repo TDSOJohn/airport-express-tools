@@ -69,7 +69,7 @@ stack of the rows above — it moved forward, though not to current versions:
 
 | Component | n line (7.6 / 7.8) | ac line (7.9.1) |
 |---|---|---|
-| Kernel / OS | NetBSD 4.0 (2007), big-endian | NetBSD 6.0, little-endian ARM |
+| Kernel / OS | NetBSD 4.0 (2007); big-endian on 106, 108, 115, little-endian on 117 | NetBSD 6.0, little-endian ARM |
 | OpenSSL | 0.9.8e (2007) | **1.0.1c (2012)** — the Heartbleed branch (CVE-2014-0160 affects 1.0.1–1.0.1f) |
 | OpenSSH | 4.4 (2006), SSHv1 | 5.9 (2011) |
 | libcurl | 7.17.1 (2007) | 7.17.1 (2007) — unchanged |

@@ -40,7 +40,8 @@ runs.
 | A1392, AP, WAN unplugged | 107 = 54 ACPd + 22 `wlan0` + 22 `wlan1` + 9 other |
 | A1392, AP, wired WAN | 109 (+ the two `dhcp6.client.*`) |
 | A1392, replacement supplicant on `wlan2`, `wlan0` destroyed | 85 (only `wlan1`'s set) |
-| A1301, 7.6.9, AP | 94 ([models.md](models.md#acp-and-access)) |
+| A1301, 7.6.9, AP, factory settings | 108 = 74 + 17 `wlan0` + 17 `wlan1` ([models.md](models.md#acp-and-access)) |
+| A1408, 7.8.1, AP, factory settings | 110 = 76 + 17 `wlan0` + 17 `wlan1` |
 
 ACPd's own view goes stale when something else changes the interfaces: with `wlan0`
 destroyed, `acpd.system.show` still lists it and `acpd.system.interfaces` returns -6727.

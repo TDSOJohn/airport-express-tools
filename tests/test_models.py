@@ -17,7 +17,9 @@ A1392 = {'syNm': 'Kitchen', 'syAP': 115, 'syVs': '7.8.1', 'syUT': 60,
 A1254 = {'syNm': 'TC', 'syAP': 106, 'syVs': '7.8.1',
          'card': 'Marvell 802.11; driver 0.8.7.0, hw 5, fw 3.7.2.2'}
 A1301 = {'syNm': 'Extreme', 'syAP': 108, 'syVs': '7.8.1', 'card': 'Atheros 802.11; driver x'}
-A1408 = {'syNm': 'Extreme', 'syAP': 117, 'syVs': '7.8.1', 'card': 'Atheros 802.11; driver x'}
+A1408 = {'syNm': 'Extreme', 'syAP': 117, 'syVs': '7.8.1', 'card': ''}      # as read live
+A1354 = {'syNm': 'Extreme', 'syAP': 114, 'syVs': '7.8.1',                  # not checked yet
+         'card': 'Atheros 802.11; driver x'}
 
 
 class Registry(unittest.TestCase):
@@ -152,11 +154,14 @@ class JoinHardware(unittest.TestCase):
         ok, why = join.support(A1301)
         self.assertFalse(ok)
         self.assertIn('needs a build for armeb first', why)
-        self.assertIsNone(join.support(A1408)[0])
+        ok, why = join.support(A1408)                       # card is empty: from the registry
+        self.assertFalse(ok)
+        self.assertIn('its Wi-Fi is Broadcom', why)
+        self.assertIsNone(join.support(A1354)[0])
 
     def test_support_without_card_uses_registry(self):
         self.assertTrue(join.support({'syAP': 115})[0])
-        self.assertFalse(join.support({'syAP': 117})[0])     # Wi-Fi not checked yet
+        self.assertFalse(join.support({'syAP': 114})[0])     # Wi-Fi not checked yet
         self.assertFalse(join.support({})[0])
 
     def check(self, dev, arch):
@@ -169,7 +174,7 @@ class JoinHardware(unittest.TestCase):
         sh = self.check(A1392, 'mipseb')
         self.assertIn('hw.machine_arch', sh.call_args[0][2])
         with self.assertRaisesRegex(RuntimeError, "CPU is 'armeb'"):
-            self.check(A1408, 'armeb')                  # not in the registry: SSH decides
+            self.check(A1354, 'armeb')                  # not in the registry: SSH decides
         with self.assertRaisesRegex(RuntimeError, 'Atheros radio'):
             self.check(A1254, 'armeb')
 

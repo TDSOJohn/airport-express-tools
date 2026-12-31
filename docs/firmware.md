@@ -50,7 +50,7 @@ ends up on flash per model: [boot.md § Boot chain](boot.md#boot-chain).
 | Cipher | AES-128-CBC in independent 0x8000-byte chunks (IV reset per chunk; a tail under 16 bytes stays in the clear) |
 | IV | header bytes 0–15: `"APPLE-FIRMWARE\0"` + `byte_0x0F` |
 | Key | `model_key[i] ^ (i + 0x19)`, i = 0…15 |
-| `model_key` | per model, stored as raw bytes in that model's ACPd (checked on 106, 108, 115, 120; not in the A1392's CFE, which boots the already decrypted bank). Published ones: [airpyrt-tools](https://github.com/x56/airpyrt-tools) `acp/basebinary.py`, and [TimeCapsuleSMB](https://github.com/jamesyc/TimeCapsuleSMB) for 106. For another model: `tools/locate_basebinary_key.py` |
+| `model_key` | per model, stored as raw bytes in that model's ACPd (checked on 106, 108, 115, 117, 120; not in the A1392's CFE, which boots the already decrypted bank). Published ones: [airpyrt-tools](https://github.com/x56/airpyrt-tools) `acp/basebinary.py`, and [TimeCapsuleSMB](https://github.com/jamesyc/TimeCapsuleSMB) for 106; 117 read from an A1408. For another model: `tools/locate_basebinary_key.py` |
 | Integrity | none; the encryption is flag-gated, and an unencrypted payload (flag `0x2` clear) with a valid Adler-32 is accepted too |
 
 ## Tools
@@ -58,16 +58,16 @@ ends up on flash per model: [boot.md § Boot chain](boot.md#boot-chain).
 | Command | Does |
 |---|---|
 | `tools/decrypt_basebinary.py IN.basebinary OUT.img` | peel both containers, check each Adler-32, decrypt, inflate → bank image (kernel + md0) |
-| `tools/locate_basebinary_key.py ACPD [IMAGE]` | find the model's raw key in its ACPd (or an inflated image, or a raw bank dump); with that model's `.basebinary`, confirm it by the Adler-32. Finds the known key on 106, 108, 115, 120 |
+| `tools/locate_basebinary_key.py ACPD [IMAGE]` | find the model's raw key in its ACPd (or an inflated image, or a raw bank dump); with that model's `.basebinary`, confirm it by the Adler-32. Finds the key on 106, 108, 115, 117, 120 |
 | `tools/ufs1.py IMG tree` | list the root filesystem (NetBSD FFS/UFS1, offset and byte order auto-detected; no root or mount needed) |
 | `tools/ufs1.py IMG extract DIR` | extract the whole tree |
 | `tools/ufs1.py IMG cat PATH` | one file to stdout, e.g. `/sbin/ACPd` |
-| `tools/repack_basebinary.py roundtrip IN` | repack unmodified; must print `IDENTICAL` (does on 7.8.1 for 106, 108, 115 and 7.9.1 for 120) |
+| `tools/repack_basebinary.py roundtrip IN` | repack unmodified; must print `IDENTICAL` (does on 7.8.1 for 106, 108, 115, 117 and 7.9.1 for 120) |
 | `tools/repack_basebinary.py replace IN PATH NEWFILE OUT` | replace one ramdisk file in place (must fit the fragments already allocated to it) and rebuild both containers |
 
 The `*_basebinary*` tools need `pycryptodome` or `pycryptodomex`.
 
-Offline extraction matches the live unit byte for byte (ACPd on 115 / 7.8.1 and 108 / 7.6.9,
+Offline extraction matches the live unit byte for byte (ACPd on 115 and 117 / 7.8.1 and 108 / 7.6.9,
 bank A on 106; [models.md](models.md#firmware-images)).
 
 ## Contents (7.8.1, `syAP` 115)

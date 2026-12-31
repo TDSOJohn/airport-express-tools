@@ -4,7 +4,7 @@
 rows of id | ... | category | codename | name, found 2026-10-19 in the 7.8.1 image of product 108
 (big-endian) and the 7.9.1 image of product 120 (little-endian, which adds 119/120). Every ID
 seen live matches it: 106 on an A1254, 108 on an A1301, 115 (codename K31, also the CFE board
-name) on an A1392.
+name) on an A1392, 117 on an A1408.
 Rows for things that never shipped as base stations (Xserve RAID, S5, J89, K54-K56) are left out.
 
 A-numbers come from public sources; Apple's table has none. `arch` (hw.machine_arch), `wifi` (the
@@ -47,7 +47,11 @@ MODELS = {m.syap: m for m in [
     _m(115, 'K31', 'AirPort Express (Simultaneous Dual-Band)', 'A1392', arch='mipseb',
        wifi='atheros', boot='cfe', tested={'7.8.1'}, status='everything in this README'),
     _m(116, 'K30B', 'Time Capsule (Simultaneous Dual-Band, Gen3)', 'A1409'),
-    _m(117, 'K10B', 'AirPort Extreme (Simultaneous Dual-Band, Gen3)', 'A1408'),
+    # live 2026-12-31 on 7.8.1: dmesg (88F6281 Kirkwood), sysctl over SSH (little-endian, unlike the
+    # other n models checked), syBL; Wi-Fi from the kernel's bwl driver (card is empty)
+    _m(117, 'K10B', 'AirPort Extreme (Simultaneous Dual-Band, Gen3)', 'A1408', arch='arm',
+       wifi='broadcom', boot='efi',
+       status='ACP reads and the debug SSH login seen live; writes untested'),
     # Apple's 7.9.1 table names these two by codename only; NetBSD 6.0, little-endian ARM
     # reported by a user, issue #1 (2026-12-12), 7.9.1: NetBSD 6.0 evbarm, Broadcom Wi-Fi, root SSH;
     # arch "arm" (not seen as hw.machine_arch) from that plus the 7.9.1 image of 120; firmware encrypted

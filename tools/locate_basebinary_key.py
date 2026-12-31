@@ -2,10 +2,11 @@
 """Find a model's AES ".basebinary" key inside that model's own ACPd (offline).
 
 Each ACPd holds its model's 16-byte raw key (the form decrypt_basebinary.py's table uses) as a
-constant. On the four models checked it sits right before the Ethernet driver's name:
+constant. On the five models checked it sits right before the Ethernet driver's name:
 
     106 A1254, 108 A1301 (Marvell)   key, "gec\\0APPLE BOOTLOADER INFO..."
     115 A1392 (Atheros)              key, "eth\\0hw.audio_pll_retries..."
+    117 A1408 (Marvell)              key, "mgi\\0APPLE BOOTLOADER INFO..."
     120 A1521 (Broadcom)             key, "bcmeth\\0\\0kern.cltm.disabled..."
 
 Usage:
@@ -23,8 +24,8 @@ import os, re, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # also under `python3 -I`
 from decrypt_basebinary import AES, HDR, MAGIC, _decrypt, cipher_key, parse
 
-# Ethernet driver names: seen (gec, eth, bcmeth), or likely on other Marvell units.
-TOKEN = re.compile(rb"(?:bcmeth|eth|gec|mvgbe|mgeth|egiga|gfe)\0")
+# Ethernet driver names: seen (gec, eth, mgi, bcmeth), or likely on other Marvell units.
+TOKEN = re.compile(rb"(?:bcmeth|eth|gec|mgi|mvgbe|mgeth|egiga|gfe)\0")
 
 
 def _is_text(b):

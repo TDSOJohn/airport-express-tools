@@ -20,8 +20,8 @@ try:
 except ImportError as e:
     raise unittest.SkipTest(f'no AES module: {e}')
 
-MODEL = 117                                     # a model without a key in the table
-RNG = random.Random(117)
+MODEL = 119                                     # a model without a key in the table
+RNG = random.Random(119)
 KEY = bytes(RNG.randrange(256) for _ in range(16))
 LOADER = b'\x40\x80\x60\x00\x3c\x08\x83\x00' * 100
 KERNEL = b'NetBSD kernel ' * 5000
@@ -79,6 +79,12 @@ class Tools(unittest.TestCase):
         acpd = b'\x7fELF' + DRIVER_NAMES + KEY + b'gec\0APPLE'
         self.assertEqual(self.locate(acpd), (KEY.hex(), None))
 
+    def test_locate_driver_names(self):
+        for name in (b'gec', b'eth', b'mgi', b'bcmeth'):       # the ones seen on real units
+            with self.subTest(driver=name):
+                acpd = b'\x7fELF' + bytes(100) + KEY + name + b'\0' + bytes(64)
+                self.assertEqual(self.locate(acpd), (KEY.hex(), None))
+
     def test_locate_in_raw_bank(self):
         inflated = bytes(64) + KEY + b'eth\0hw.audio' + bytes(64)
         c = zlib.compressobj(9, zlib.DEFLATED, 16 + zlib.MAX_WBITS)
@@ -94,7 +100,7 @@ class Tools(unittest.TestCase):
         out, err = self.locate(b'\x7fELF' + bytes(RNG.randrange(256) for _ in range(4000)),
                                self.image)
         self.assertEqual(out, '')
-        self.assertIn('no key for model 117', err)
+        self.assertIn('no key for model 119', err)
 
     def test_locate_will_not_guess(self):
         other = bytes(RNG.randrange(256) for _ in range(16))

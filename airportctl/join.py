@@ -173,7 +173,7 @@ def support(dev):
     m = models.get(dev.get('syAP'))
     wifi = models.wifi_family(dev.get('card')) or (m and m.wifi)
     if wifi != 'atheros':
-        card = repr(dev['card']) if dev.get('card') else 'unknown'
+        card = repr(dev['card']) if dev.get('card') else (wifi or 'unknown').capitalize()
         return False, (f'its Wi-Fi is {card}, and autorun.sh makes the client interface from an '
                        'Atheros radio (ath0)')
     want = payload_arch()

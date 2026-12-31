@@ -14,7 +14,7 @@ Settable over ACP with the admin password; read at boot. Advertised by the `feat
 
 SSH is on whenever bit `0x200` is clear; `0x1000` / `0x2000` only suppress iperf. Turning
 SSH on or off takes a reboot. Setting it: [extracting-acpd.md](extracting-acpd.md#enable-ssh).
-Seen live: `0x3000` → TCP 22 open on the A1392, A1254 and A1301 ([models.md](models.md#acp-and-access)).
+Seen live: `0x3000` → TCP 22 open on the A1392, A1254, A1301 and A1408 ([models.md](models.md#acp-and-access)).
 
 ## Bits
 
