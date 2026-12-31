@@ -66,6 +66,7 @@ Differences between models (L):
 | `info`, `wifi show`, `mode show` | ✓ | not run (ACP reads ✓) | ✓ (the `WiFi` blob re-encodes byte-identically) | ✓ (the `WiFi` blob re-encodes byte-identically) |
 | `rpc` (read-only ones) | ✓ | not run | ✓ with `--force` | ✓ with `--force` |
 | `admin-password` | ✓ | ACP write ✓ | ✓ with `--untested` | ✓ with `--untested` |
+| `wifi backup`, `wifi ssid`, `wifi secure wpa2` | ✓ | untested | untested | ✓ with `--untested`, both radios: kept after a restart, a client joined on 5 GHz |
 | Other writes | ✓ | untested | untested | untested |
 | `join` | ✓ | ✗: Marvell Wi-Fi | ✗: needs an armeb build, and the radio on `ath1` | ✗: Broadcom Wi-Fi, and needs an `arm` build |
 

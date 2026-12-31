@@ -51,7 +51,8 @@ MODELS = {m.syap: m for m in [
     # other n models checked), syBL; Wi-Fi from the kernel's bwl driver (card is empty)
     _m(117, 'K10B', 'AirPort Extreme (Simultaneous Dual-Band, Gen3)', 'A1408', arch='arm',
        wifi='broadcom', boot='efi',
-       status='ACP reads and the debug SSH login seen live; writes untested'),
+       status='ACP reads, the debug SSH login, and changing the Wi-Fi name, WPA2 password and '
+              'admin password seen live; other writes untested'),
     # Apple's 7.9.1 table names these two by codename only; NetBSD 6.0, little-endian ARM
     # reported by a user, issue #1 (2026-12-12), 7.9.1: NetBSD 6.0 evbarm, Broadcom Wi-Fi, root SSH;
     # arch "arm" (not seen as hw.machine_arch) from that plus the 7.9.1 image of 120; firmware encrypted

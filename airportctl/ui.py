@@ -192,9 +192,10 @@ def backups():
     out = []
     for n in names:
         st = os.stat(os.path.join(wifimod.BACKUP_DIR, n))
-        out.append({'file': n, 'size': st.st_size, 'mtime': int(st.st_mtime),
-                    'when': datetime.datetime.fromtimestamp(st.st_mtime).strftime('%Y-%m-%d %H:%M')})
-    return sorted(out, key=lambda b: -b['mtime'])
+        out.append((st.st_mtime_ns, {
+            'file': n, 'size': st.st_size, 'mtime': int(st.st_mtime),
+            'when': datetime.datetime.fromtimestamp(st.st_mtime).strftime('%Y-%m-%d %H:%M')}))
+    return [b for _, b in sorted(out, key=lambda x: -x[0])]     # ns: some share a second
 
 
 def run_action(state, action, params, dry_run):

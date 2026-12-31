@@ -131,13 +131,21 @@ def join(radio, ssid, secret, mode='wpa2', psta=False):
 
 
 def backup(host, password, note='pre-write'):
+    """Save the live blob and return the path. Never overwrites: a second backup in the same
+    second gets -2, then -3, ..."""
     os.makedirs(BACKUP_DIR, mode=0o700, exist_ok=True)   # the blob holds the WPA PMK
     raw = acp.get_raw(host, password, 'WiFi')
     ts = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
-    path = os.path.join(BACKUP_DIR, f'WiFi-{note}-{ts}.cfb')
-    with open(path, 'wb') as f:
-        f.write(raw)
-    return path
+    base = os.path.join(BACKUP_DIR, f'WiFi-{note}-{ts}')
+    path, n = base + '.cfb', 1
+    while True:
+        try:
+            with open(path, 'xb') as f:
+                f.write(raw)
+            return path
+        except FileExistsError:
+            n += 1
+            path = f'{base}-{n}.cfb'
 
 
 def restore(host, password, path, do_backup=True):
