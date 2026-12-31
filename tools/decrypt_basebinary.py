@@ -7,8 +7,9 @@ containers, decrypts, and writes the inflated bank image (a NetBSD kernel + md0 
 ramdisk). Feed that image to ufs1.py to list/extract the root filesystem.
 
 The per-model AES keys and the key-obfuscation/IV scheme are PUBLIC — they were published
-in airpyrt-tools (https://github.com/x56/airpyrt-tools, acp/basebinary.py); this is an
-independent, verified Python-3 reimplementation. Verified correct on an A1392 (model 115):
+in airpyrt-tools (https://github.com/x56/airpyrt-tools, acp/basebinary.py), the 106 key in
+TimeCapsuleSMB; this is an independent, verified Python-3 reimplementation. For a model
+without a key here, locate_basebinary_key.py finds it in that model's ACPd. Verified correct on an A1392 (model 115):
 the extracted /sbin/ACPd is byte-identical to the binary dumped from the live device.
 
 Usage:
@@ -32,23 +33,30 @@ try:
 except ImportError:
     from Crypto.Cipher import AES              # pycryptodome
 
-# Published in airpyrt-tools (acp/basebinary.py). 115 = A1392 dual-band AirPort Express.
+# Raw keys, as stored in each model's ACPd. 107, 108, 115, 120: published in airpyrt-tools
+# (acp/basebinary.py). 106: published in TimeCapsuleSMB (github.com/jamesyc/TimeCapsuleSMB).
+# 106, 108, 115 and 120 also checked against the ACPd itself (locate_basebinary_key.py).
 _BASEBINARY_KEYS = {
+    106: "513c1ca5bf035127335f7c2596aa20aa",   # Time Capsule gen 1 (A1254)
     107: "5249c351028bf1fd2bd1849e28b23f24",   # AirPort Express 802.11n (A1264)
-    108: "bb7deb0970d8ee2e00fa46cb1c3c098e",
+    108: "bb7deb0970d8ee2e00fa46cb1c3c098e",   # AirPort Extreme (A1301)
     115: "1075e806f4770cd4763bd285a64e9174",   # A1392 (this repo's device)
-    120: "688cdd3b1b6bdda207b6cec2735292d2",
+    120: "688cdd3b1b6bdda207b6cec2735292d2",   # AirPort Extreme 802.11ac (A1521)
 }
 MAGIC = b"APPLE-FIRMWARE\x00"
 HDR = struct.Struct(">15sB2I4BI")              # 32 bytes
 
 
+def cipher_key(raw):
+    """The AES key for a raw model key."""
+    return bytes((b ^ (i + 0x19)) & 0xff for i, b in enumerate(raw))
+
+
 def _derive_key(model):
     if model not in _BASEBINARY_KEYS:
-        raise SystemExit(f"no key for model {model}; known models: "
-                         f"{sorted(_BASEBINARY_KEYS)}")
-    k = bytes.fromhex(_BASEBINARY_KEYS[model])
-    return bytes((k[i] ^ (i + 0x19)) & 0xff for i in range(len(k)))
+        raise SystemExit(f"no key for model {model}; known models: {sorted(_BASEBINARY_KEYS)}. "
+                         "Its own ACPd holds it: see locate_basebinary_key.py")
+    return cipher_key(bytes.fromhex(_BASEBINARY_KEYS[model]))
 
 
 def _decrypt(data, key, iv):

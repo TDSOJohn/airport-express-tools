@@ -49,9 +49,20 @@ SSH_OPTS = ['-o', 'HostKeyAlgorithms=+ssh-rsa',
             '-o', 'KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group1-sha1,'
                   'diffie-hellman-group-exchange-sha1',
             '-o', 'Ciphers=+aes128-cbc,aes256-cbc,3des-cbc', '-o', 'MACs=+hmac-sha1,hmac-md5',
-            '-o', 'StrictHostKeyChecking=accept-new', '-o', 'PubkeyAuthentication=no',
+            '-o', 'StrictHostKeyChecking=accept-new', '-o', 'CheckHostIP=no',
+            '-o', 'PubkeyAuthentication=no',
             '-o', 'PreferredAuthentications=password,keyboard-interactive',
             '-o', 'ConnectTimeout=10', '-o', 'LogLevel=ERROR']
+
+
+def _alias_opts(host, password):
+    """ssh options that file the host key under the base station, not its address. Read on every
+    call: the unit behind an address can change while the UI runs. Without an ACP answer the
+    key is looked up by address, as ssh does by default."""
+    try:
+        return ['-o', 'HostKeyAlias=' + acp.host_key_alias(host, password)]
+    except (RuntimeError, ValueError, OSError):
+        return []
 
 
 def ssh(host, password, command, data=None, timeout=120):
@@ -65,7 +76,7 @@ def ssh(host, password, command, data=None, timeout=120):
         env = dict(os.environ, SSH_ASKPASS=askpass, SSH_ASKPASS_REQUIRE='force',
                    DISPLAY=os.environ.get('DISPLAY', 'none'), AIRPORTCTL_SSH_PW=password)
         argv = ['ssh', *SSH_OPTS, '-o', f'UserKnownHostsFile={KNOWN_HOSTS}',
-                f'root@{host}', command]
+                *_alias_opts(host, password), f'root@{host}', command]
         try:
             r = subprocess.run(argv, input=data, capture_output=True, env=env, timeout=timeout,
                                stdin=None if data is not None else subprocess.DEVNULL)

@@ -37,7 +37,7 @@ AIRPORT_PW=public tools/essh.sh 'uname -a'
 |---|---|
 | Password | `$AIRPORT_PW`, else the first line of `$AIRPORT_PW_FILE` (default `~/.config/airport-express/admin-pw`), else `public` |
 | Host | `$AIRPORT_HOST` (default `10.0.1.1`) |
-| Known hosts | `tools/.airport_known_hosts` |
+| Known hosts | `tools/.airport_known_hosts`, filed under `airport-<WAN MAC>` (`waMA`, read over ACP) because every factory-default unit is 10.0.1.1; by address if ACP doesn't answer. `airportctl join` does the same |
 | Algorithms | re-enables the legacy KEX / host-key / ciphers OpenSSH 4.4 needs |
 | Binary output | stdout is 8-bit clean (no tty for a remote command); fallback `uuencode /sbin/ACPd -` |
 

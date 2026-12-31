@@ -85,6 +85,6 @@ Apple's catalog: `http://apsu.apple.com/version.xml`. Unpack with
 | 104, 105, 109, 113, 114, 116, 117 | 7.8.1 | not public | |
 | 119 | 7.9.1 | not public | |
 
-Each model's ACPd holds its own AES key as raw bytes (checked on 106, 108, 115), so a unit with
-SSH gives up its model's key. 7.8.1 (n models) and 7.9.1 (ac models) are NetBSD 4.0 big-endian
+Each model's ACPd holds its own AES key as raw bytes (checked on 106, 108, 115, 120), so a unit with
+SSH gives up its model's key ([`tools/locate_basebinary_key.py`](../tools/locate_basebinary_key.py)). 7.8.1 (n models) and 7.9.1 (ac models) are NetBSD 4.0 big-endian
 and NetBSD 6.0 little-endian ARM respectively.

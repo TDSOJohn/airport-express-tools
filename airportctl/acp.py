@@ -161,6 +161,16 @@ def read_device(host, password):
     return dev
 
 
+def host_key_alias(host, password):
+    """The name this base station's SSH host key is filed under: airport-<WAN MAC>, not the
+    address, because every base station with factory settings is 10.0.1.1. waMA is the
+    factory MAC in the bootloader nvram (`ethaddr`; checked on the A1254, A1301 and A1392)."""
+    mac = get_raw(host, password, 'waMA')
+    if len(mac) != 6 or not any(mac):
+        raise RuntimeError(f'getprop waMA returned no MAC ({len(mac)} bytes)')
+    return 'airport-' + mac.hex()
+
+
 def get_name(host, password):
     """The base station name (syNm)."""
     return get_raw(host, password, 'syNm').rstrip(b'\0').decode('utf-8', 'replace')

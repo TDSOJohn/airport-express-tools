@@ -103,7 +103,7 @@ Allow about a minute after a hard or factory reset.
 |---|---|
 | `airportctl/` | the CLI and web UI, Python 3 stdlib only; prebuilt device payload in `payload/` ([README](airportctl/README.md)) |
 | `docs/` | data tables: models, hardware, boot, firmware, ACP properties and RPCs, `WiFi` blob, client mode, `dbug`, autorun, security ([index](docs/README.md)) |
-| `tools/` | `find_express.py`, `proptab.py` (dump the ACP property table), `essh.sh` (debug shell), `mdns_probe.py`, `wait_for_reboot.py`, `pcap_summary.py`, `decrypt_basebinary.py` + `ufs1.py` (unpack a `.basebinary`), `repack_basebinary.py` (rebuild one with a replaced ramdisk file) |
+| `tools/` | `find_express.py`, `proptab.py` (dump the ACP property table), `essh.sh` (debug shell), `mdns_probe.py`, `wait_for_reboot.py`, `pcap_summary.py`, `locate_basebinary_key.py` (a model's firmware key, from its ACPd), `decrypt_basebinary.py` + `ufs1.py` (unpack a `.basebinary`), `repack_basebinary.py` (rebuild one with a replaced ramdisk file) |
 | `crossdev/` | cross-compile and run C on the A1392 (NetBSD 4.0, mipseb) ([README](crossdev/README.md)) |
 | `crossdev/wpa-build/` | the replacement `wpa_supplicant` ([README](crossdev/wpa-build/README.md)) |
 | `autorun/` | the `/etc/rc` with the autorun hook ([autorun](docs/autorun.md)) |

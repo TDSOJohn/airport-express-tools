@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild an A1392 ".basebinary" after replacing a file inside its md0 RAM disk (offline).
+"""Rebuild a ".basebinary" after replacing a file inside its md0 RAM disk (offline).
 
 The reverse of decrypt_basebinary.py. The inner container's plaintext is a gzboot loader
 followed by a gzip'd kernel image (with the md0 FFS root embedded in it) and zero padding
 to a 4-byte boundary. The loader stores no lengths, so the gzip stream can be regenerated.
-zlib level 9 reproduces Apple's deflate stream byte-for-byte, which `roundtrip` checks.
+zlib level 9 reproduces Apple's deflate stream byte-for-byte, which `roundtrip` checks
+(identical on 7.8.1 for models 106, 108 and 115, and 7.9.1 for 120).
 
 Usage:
     repack_basebinary.py roundtrip IN.basebinary
@@ -17,8 +18,9 @@ that file (direct blocks only), so no FFS allocation is needed. Only di_size cha
 Container headers (model, version, flags) are copied from IN. The only integrity check at
 flash and boot time is Adler-32 (see docs/boot.md), which this tool recomputes.
 """
-import struct, sys, zlib
+import os, struct, sys, zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # also under `python3 -I`
 from decrypt_basebinary import HDR, MAGIC, _derive_key, parse
 from ufs1 import UFS1, IFMT, IFREG
 
@@ -79,7 +81,7 @@ def replace_file(image, path, new):
     if node["mode"] & IFMT != IFREG:
         raise SystemExit(f"not a regular file: {path}")
     # allocated space: whole blocks for all but the last, fragments for the last one
-    di_blocks = struct.unpack_from(">i", node["raw"], 0x68)[0]   # in 512-byte sectors
+    di_blocks = struct.unpack_from(fs.e + "i", node["raw"], 0x68)[0]   # in 512-byte sectors
     room = di_blocks * 512
     if any(node["ib"]) or len(new) > room or len(new) > fs.NDADDR * fs.bsize:
         raise SystemExit(f"{path}: {len(new)} bytes won't fit in {room} allocated")
@@ -95,7 +97,7 @@ def replace_file(image, path, new):
     cg, inc = ino // fs.ipg, ino % fs.ipg
     cgimin = fs.fpg * cg + fs.cgoffset * (cg & ~fs.cgmask) + fs.iblkno
     off = fs._byte(cgimin + (inc // fs.inopb) * fs.frag) + (ino % fs.inopb) * fs.DINODE
-    struct.pack_into(">Q", img, off + 0x08, len(new))
+    struct.pack_into(fs.e + "Q", img, off + 0x08, len(new))
     check = UFS1(bytes(img))
     if check.read_file(ino) != new:
         raise SystemExit("read-back mismatch after patch")
