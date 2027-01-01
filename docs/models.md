@@ -19,6 +19,7 @@ Topic detail: [boot](boot.md), [firmware](firmware.md), [properties](properties.
 | SoC | Atheros AR9344, MIPS 74Kc (E; kernel says ar7240) | Marvell 88F5281 Orion rev 4 (L `chip`) | Marvell 88F5281 Orion rev 6 (L `chip`) | Marvell 88F6281 Kirkwood rev 3, ARM926E-S (L dmesg, `chip`) |
 | RAM (L) | 64 MB | 128 MB | 64 MB | 128 MB |
 | Ethernet (L) | `ag7240` | `gec0` (Marvell GbE) | `gec0` (Marvell GbE) | `mgi0` LAN, `mgi1` WAN (Marvell GbE) |
+| LAN port to LAN port, TCP (L) | | | | 927 Mbit/s one way, 907 + 923 both ways at once |
 | Wi-Fi `card` (L) | Atheros, driver 4.0.27.6, mac 768.3 | Marvell, driver 0.8.7.0 | Atheros, driver 3.0.57, mac 128.2 | empty; Broadcom, driver 5.100.51.42 (F) |
 | Radios | `ath0` 2.4 GHz AR9344, `ath1` 5 GHz AR9582 (E) | 1 × Marvell 88W8363 (E) | `ath0` **5 GHz**, `ath1` **2.4 GHz**; both PCI 0x0029, AR922x (L) | `bwl0` 2.4 GHz, `bwl1` 5 GHz; 802.11n, 3 streams (450 Mbit/s) (L) |
 | `WiFi` blob radio 0 / 1 (L) | 2.4 / 5 GHz | one radio | **5 / 2.4 GHz** | 2.4 / 5 GHz |
