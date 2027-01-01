@@ -15,12 +15,8 @@ import sys
 from . import acp, cfl, props
 
 def _default_backup_dir():
-    """backups/ next to the package in a source checkout (including an editable install);
-    otherwise a per-user state directory, so an installed copy doesn't write into site-packages.
-    realpath keeps the answer the same however the package was reached (e.g. via a symlink)."""
-    root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-    if os.path.isfile(os.path.join(root, 'pyproject.toml')):
-        return os.path.join(root, 'backups')
+    """A per-user state directory, also in a source checkout: a backup holds the Wi-Fi key, so it
+    stays out of the repository tree (archives, `git add -f`, `git clean -x`)."""
     if os.name == 'nt':
         base = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
     elif sys.platform == 'darwin':

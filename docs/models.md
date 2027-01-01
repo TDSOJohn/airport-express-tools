@@ -18,8 +18,9 @@ Topic detail: [boot](boot.md), [firmware](firmware.md), [properties](properties.
 | Kernel / `hw.machine_arch` (L) | NetBSD 4.0 evbmips / `mipseb` | NetBSD 4.0 evbarm / `armeb` | NetBSD 4.0 evbarm / `armeb` | NetBSD 4.0 evbarm / `arm` (**little-endian**) |
 | SoC | Atheros AR9344, MIPS 74Kc (E; kernel says ar7240) | Marvell 88F5281 Orion rev 4 (L `chip`) | Marvell 88F5281 Orion rev 6 (L `chip`) | Marvell 88F6281 Kirkwood rev 3, ARM926E-S (L dmesg, `chip`) |
 | RAM (L) | 64 MB | 128 MB | 64 MB | 128 MB |
-| Ethernet (L) | `ag7240` | `gec0` (Marvell GbE) | `gec0` (Marvell GbE) | `mgi0` LAN, `mgi1` WAN (Marvell GbE) |
+| Ethernet (L) | `ag7240` | `gec0` (Marvell GbE) | `gec0` (Marvell GbE) | `mgi0` LAN, `mgi1` WAN (Marvell GbE); switch MV88E6350 |
 | LAN port to LAN port, TCP (L) | | | | 927 Mbit/s one way, 907 + 923 both ways at once |
+| Clock chip (L) | | ISL1208 | present, type not in the boot log | ISL1208; a time set with `date` is kept over a restart |
 | Wi-Fi `card` (L) | Atheros, driver 4.0.27.6, mac 768.3 | Marvell, driver 0.8.7.0 | Atheros, driver 3.0.57, mac 128.2 | empty; Broadcom, driver 5.100.51.42 (F) |
 | Radios | `ath0` 2.4 GHz AR9344, `ath1` 5 GHz AR9582 (E) | 1 × Marvell 88W8363 (E) | `ath0` **5 GHz**, `ath1` **2.4 GHz**; both PCI 0x0029, AR922x (L) | `bwl0` 2.4 GHz, `bwl1` 5 GHz; 802.11n, 3 streams (450 Mbit/s) (L) |
 | `WiFi` blob radio 0 / 1 (L) | 2.4 / 5 GHz | one radio | **5 / 2.4 GHz** | 2.4 / 5 GHz |
@@ -50,6 +51,8 @@ Topic detail: [boot](boot.md), [firmware](firmware.md), [properties](properties.
 | `feat` entries (L) | 89 | 90 | 92 | 92 |
 | RPCs registered, as an AP (L) | 107 | not counted | 108 | 110 |
 | SSH with `dbug` bit 0x200 clear + reboot (L) | `SSH-1.99 OpenSSH_4.4`, root = admin password | same | same; first banner after ~3–4 min (host-key generation) | same; first banner 87 s after the reboot |
+| SSH off with `dbug` 0x3200 + reboot (L) | | | | TCP 22 and 5001 refused |
+| TCP ports open on the LAN, SSH off (L) | 53, 5009, 7000, 10000 | | | 53, 5009, 10000 (25 ports tried) |
 | After a factory reset (L) | | | NAT router at 10.0.1.1, open Wi-Fi `Apple Network xxxxxx`, password `public`; old `ACPData.bin.1-3` stay on `/mnt/Flash` | same as A1301, but `/mnt/Flash` keeps only the new `ACPData.bin` |
 
 Differences between models (L):

@@ -18,6 +18,16 @@ class FixedClock(datetime.datetime):
         return cls(2026, 1, 2, 3, 4, 5)
 
 
+class DefaultDir(unittest.TestCase):
+    def test_outside_the_checkout(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop('XDG_STATE_HOME', None)
+            path = os.path.realpath(wifi._default_backup_dir())
+        root = os.path.realpath(ROOT)
+        self.assertFalse(path.startswith(root + os.sep), path)
+        self.assertTrue(path.endswith(os.path.join('airportctl', 'backups')))
+
+
 class Backups(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

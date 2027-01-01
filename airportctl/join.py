@@ -68,6 +68,7 @@ def _alias_opts(host, password):
 def ssh(host, password, command, data=None, timeout=120):
     """Run one shell command on the Express as root; return stdout (bytes if data is bytes).
     The password reaches ssh through a throwaway SSH_ASKPASS helper and the environment."""
+    os.makedirs(os.path.dirname(KNOWN_HOSTS) or '.', exist_ok=True)   # else ssh can't save the key
     with tempfile.TemporaryDirectory() as tmp:
         askpass = os.path.join(tmp, 'askpass.sh')
         with open(askpass, 'w') as f:

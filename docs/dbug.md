@@ -9,12 +9,17 @@ Settable over ACP with the admin password; read at boot. Advertised by the `feat
 |---|---|---|
 | unset (factory) | off | |
 | `0x3000` (community "SSH value") | **on** | not started |
-| `0` | **on** | started if `/usr/bin/iperf` exists (not on the stock image) |
-| any value with `0x200` set, e.g. `0x3200` | off | |
+| `0x3200` | off | not started |
+| `0` | **on** | started (F) |
+| `0x200` | off | started (F) |
 
 SSH is on whenever bit `0x200` is clear; `0x1000` / `0x2000` only suppress iperf. Turning
 SSH on or off takes a reboot. Setting it: [extracting-acpd.md](extracting-acpd.md#enable-ssh).
-Seen live: `0x3000` → TCP 22 open on the A1392, A1254, A1301 and A1408 ([models.md](models.md#acp-and-access)).
+To turn SSH off use `0x3200`, not bare `0x200`: the iperf servers have no password (port 5001,
+TCP and UDP), and `/usr/bin/iperf` is in the stock 7.8.1 images for 108, 115 and 117 (F; 2.0.5aapl
+on the A1408, L).
+Seen live: `0x3000` → TCP 22 open on the A1392, A1254, A1301 and A1408 ([models.md](models.md#acp-and-access));
+`0x3200` → 22 and 5001 closed on the A1408.
 
 ## Bits
 

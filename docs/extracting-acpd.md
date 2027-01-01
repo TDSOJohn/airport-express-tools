@@ -30,8 +30,8 @@ EOF
 AIRPORT_PW=public tools/essh.sh 'uname -a'
 ```
 
-`public` = factory admin password; use yours. To turn SSH off: a value with `0x200` set
-(e.g. `0x3200`) and reboot; `0` keeps SSH on.
+`public` = factory admin password; use yours. To turn SSH off: `0x3200` and
+reboot. Bare `0x200` also starts iperf servers ([dbug.md](dbug.md#values)); `0` keeps SSH on.
 
 | `tools/essh.sh` | |
 |---|---|

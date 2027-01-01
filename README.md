@@ -79,7 +79,7 @@ lists the locations).
 
 | What happened | Fix |
 |---|---|
-| Clients can't connect after a Wi-Fi change | `python3 -m airportctl wifi restore backups/WiFi-pre-write-<timestamp>.cfb --reboot` |
+| Clients can't connect after a Wi-Fi change | `python3 -m airportctl wifi restore <backups>/WiFi-pre-write-<timestamp>.cfb --reboot` |
 | After `wifi join` it broadcasts the *target* network's name as an AP | the same restore (`wifi join` refuses this case unless `--force`) |
 | You ran `crossdev/wpa-build/join-test.sh` | `tools/essh.sh /sbin/reboot`, or unplug it; nothing stored was changed |
 | You want `airportctl join` gone | `airportctl join remove`, then reboot; it changes only files on `/mnt/Flash` |
@@ -128,10 +128,10 @@ pipx install -e .                # optional: `airportctl` on PATH, running this 
 
 | Wi-Fi backups | |
 |---|---|
-| Checkout (incl. `pipx install -e`) | `backups/` |
-| Installed, Linux | `~/.local/state/airportctl/backups` |
-| Installed, macOS | `~/Library/Application Support/airportctl/backups` |
-| Installed, Windows | `%LOCALAPPDATA%\airportctl\backups` |
+| Linux | `~/.local/state/airportctl/backups` |
+| macOS | `~/Library/Application Support/airportctl/backups` |
+| Windows | `%LOCALAPPDATA%\airportctl\backups` |
+| Older checkouts | `backups/` in the repository; move the files yourself |
 | Override | `AIRPORTCTL_BACKUP_DIR`; `airportctl wifi -h` prints the path |
 
 Connect to the base station's **LAN** port (`‹•••›`) with a profile that never takes the

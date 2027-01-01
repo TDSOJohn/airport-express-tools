@@ -119,7 +119,7 @@ target SSID and PMK (an evil twin). Details: [join-mode.md](../docs/join-mode.md
 |---|---|
 | Before each write | parse the live blob, refuse if it doesn't re-encode byte-identically; back it up to `WiFi-pre-write-<ts>.cfb` (`-2`, `-3`, … for more in the same second; a backup is never overwritten) |
 | After each write | read back and confirm |
-| Backup directory | `../backups/` in a checkout (and an editable install), else a per-user state directory (`~/.local/state/airportctl/backups`); `wifi -h` prints it; `AIRPORTCTL_BACKUP_DIR` overrides |
-| Backup contents | the real configuration including the PMK. `backups/` is git-ignored but inside the tree: don't archive the tree wholesale, or point `AIRPORTCTL_BACKUP_DIR` outside it |
-| Restore | `python3 -m airportctl wifi restore ../backups/WiFi-pre-write-<ts>.cfb --reboot` (re-parses the file, backs up the config it replaces) |
+| Backup directory | a per-user state directory (`~/.local/state/airportctl/backups` on Linux), also in a checkout; `wifi -h` prints it; `AIRPORTCTL_BACKUP_DIR` overrides |
+| Backup contents | the real configuration including the PMK: keep the files private |
+| Restore | `python3 -m airportctl wifi restore <backups>/WiFi-pre-write-<ts>.cfb --reboot` (re-parses the file, backs up the config it replaces) |
 | `setprop` | one property per request ([security.md](../docs/security.md#known-bugs)) |
